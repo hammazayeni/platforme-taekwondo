@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>Parent Management - Taekwondo Academy</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo bounce-animation">🥋</div>
+                <h2>TKD Academy</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="admin-dashboard.html" class="nav-item">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="student-management.html" class="nav-item">
+                    <span class="icon">👥</span>
+                    <span>Students</span>
+                </a>
+                <a href="parent-management.html" class="nav-item active">
+                    <span class="icon">👨‍👩‍👧</span>
+                    <span>Parents</span>
+                </a>
+                <a href="pending-registrations.html" class="nav-item">
+                    <span class="icon">📝</span>
+                    <span>Registrations</span>
+                    <span class="message-badge" id="pendingBadge"></span>
+                </a>
+                <a href="messages.html" class="nav-item">
+                    <span class="icon">💬</span>
+                    <span>Messages</span>
+                    <span class="message-badge" id="sidebarMessageBadge"></span>
+                </a>
+                <a href="attendance.html" class="nav-item">
+                    <span class="icon">✅</span>
+                    <span>Attendance</span>
+                </a>
+                <a href="class-schedule.html" class="nav-item">
+                    <span class="icon">📅</span>
+                    <span>Schedule</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+                <a href="index.html" class="nav-item logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="page-header">
+                <h1>👨‍👩‍👧 Parent Management</h1>
+                <button class="btn btn-primary" id="addParentBtn">➕ Add New Parent</button>
+            </header>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>All Parents</h2>
+                    <div class="search-box">
+                        <input type="text" id="searchParent" placeholder="Search parents...">
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="parentsList">
+                        <!-- Parents will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Add/Edit Parent Modal -->
+    <div id="parentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Parent</h2>
+                <span class="close" id="closeModal">&times;</span>
+            </div>
+            <form id="parentForm">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="parentName">Full Name *</label>
+                            <input type="text" id="parentName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="parentEmail">Email *</label>
+                            <input type="email" id="parentEmail" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="parentUsername">Username *</label>
+                            <input type="text" id="parentUsername" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="parentPassword">Password *</label>
+                            <input type="password" id="parentPassword" required minlength="6">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="parentPhone">Phone *</label>
+                        <input type="tel" id="parentPhone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Link Children (Students)</label>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 10px;">
+                            Select which students are children of this parent. You can link multiple children.
+                        </p>
+                        <div id="studentCheckboxes" class="checkbox-group">
+                            <!-- Student checkboxes will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Parent</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script type="module" src="./script.js"></script>
+    <script type="module" src="./online-status.js"></script>
+    <script>
+        // Check if user is admin
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser || currentUser.role !== 'admin') {
+            alert('Access denied! Only administrators can view this page.');
+            window.location.href = 'index.html';
+        }
+        
+        // Unique key helper based on username/email, fallback to id
+        function getParentKey(p) {
+            const u = (p && p.username) ? p.username.trim().toLowerCase() : '';
+            const e = (p && p.email) ? p.email.trim().toLowerCase() : '';
+            if (u) return `u:${u}`;
+            if (e) return `e:${e}`;
+            return `id:${p && p.id ? p.id : ''}`;
+        }
+
+        // Merge duplicate parent records (prefer richer data, union children)
+        function dedupeParents() {
+            let parents = JSON.parse(localStorage.getItem('parents') || '[]');
+            if (!Array.isArray(parents) || parents.length === 0) return;
+            const map = new Map();
+            parents.forEach(p => {
+                const key = getParentKey(p);
+                if (!map.has(key)) {
+                    map.set(key, { ...p, children: Array.isArray(p.children) ? [...new Set(p.children)] : [] });
+                } else {
+                    const cur = map.get(key);
+                    const merged = {
+                        ...cur,
+                        id: cur.id || p.id,
+                        name: p.name && p.name.length > (cur.name || '').length ? p.name : cur.name,
+                        email: cur.email || p.email || '',
+                        username: cur.username || p.username || '',
+                        password: cur.password || p.password || '',
+                        phone: cur.phone || p.phone || '',
+                        role: 'parent',
+                        joinDate: cur.joinDate || p.joinDate || new Date().toISOString(),
+                        children: Array.from(new Set([...(cur.children || []), ...(Array.isArray(p.children) ? p.children : [])]))
+                    };
+                    map.set(key, merged);
+                }
+            });
+            const next = Array.from(map.values());
+            localStorage.setItem('parents', JSON.stringify(next));
+        }
+
+        let editingParentId = null;
+        
+        // Defensive sync: ensure approved parents are present in Parent Management
+        function syncParentsFromApprovedUsers() {
+            let parents = JSON.parse(localStorage.getItem('parents') || '[]');
+            const approvedUsers = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
+            const approvedParents = approvedUsers.filter(u => u.role === 'parent');
+
+            const map = new Map();
+            parents.forEach(p => map.set(getParentKey(p), { ...p }));
+
+            let changed = false;
+            approvedParents.forEach(u => {
+                const candidate = {
+                    id: u.id || Date.now().toString(),
+                    name: u.name || u.username || 'New Parent',
+                    email: u.email || '',
+                    username: u.username || '',
+                    password: u.password || '',
+                    phone: u.phone || '',
+                    children: Array.isArray(u.children) ? u.children : [],
+                    role: 'parent',
+                    joinDate: u.joinDate || new Date().toISOString()
+                };
+                const key = getParentKey(candidate);
+                if (map.has(key)) {
+                    const cur = map.get(key);
+                    map.set(key, {
+                        ...cur,
+                        id: cur.id || candidate.id,
+                        name: candidate.name && candidate.name.length > (cur.name || '').length ? candidate.name : cur.name,
+                        email: cur.email || candidate.email,
+                        username: cur.username || candidate.username,
+                        password: cur.password || candidate.password,
+                        phone: cur.phone || candidate.phone,
+                        children: Array.from(new Set([...(cur.children || []), ...(candidate.children || [])])),
+                        role: 'parent',
+                        joinDate: cur.joinDate || candidate.joinDate
+                    });
+                } else {
+                    map.set(key, candidate);
+                }
+                changed = true;
+            });
+
+            if (changed) {
+                const next = Array.from(map.values());
+                localStorage.setItem('parents', JSON.stringify(next));
+            }
+            // Final pass to ensure no duplicates remain
+            dedupeParents();
+        }
+
+        // Load all parents
+        function loadParents() {
+            // Ensure parents list includes any approved users and remove duplicates
+            syncParentsFromApprovedUsers();
+            dedupeParents();
+            const parents = JSON.parse(localStorage.getItem('parents') || '[]');
+            const parentsList = document.getElementById('parentsList');
+            
+            if (parents.length === 0) {
+                parentsList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 15px;">👨‍👩‍👧</div>
+                        <p>No parents registered yet</p>
+                        <p style="font-size: 14px;">Click "Add New Parent" to register a parent</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            parentsList.innerHTML = parents.map(parent => {
+                const children = parent.children || [];
+                const needsLinking = parent.pendingChildrenInfo && parent.pendingChildrenInfo.length > 0 && children.length === 0;
+                
+                return `
+                    <div class="parent-card ${needsLinking ? 'needs-linking' : ''}">
+                        ${needsLinking ? `
+                            <div class="needs-linking-banner">
+                                ⚠️ ACTION REQUIRED: This parent has ${parent.pendingChildrenInfo.length} child(ren) waiting to be linked. Click "Link Children" to connect them.
+                            </div>
+                        ` : ''}
+                        <div class="parent-header">
+                            <div class="parent-avatar">👨‍👩‍👧</div>
+                            <div class="parent-info">
+                                <h3>${parent.name}</h3>
+                                <p>${parent.email}</p>
+                                <p>Username: ${parent.username}</p>
+                                <p>Phone: ${parent.phone}</p>
+                            </div>
+                        </div>
+                        <div class="parent-children">
+                            <h4>Linked Children (${children.length}):</h4>
+                            ${children.length > 0 ? `
+                                <ul>
+                                    ${children.map(childId => {
+                                        const child = getStudentById(childId);
+                                        return child ? `<li>👤 ${child.name} - ${child.beltRank || 'White'} Belt</li>` : '';
+                                    }).join('')}
+                                </ul>
+                            ` : '<p style="color: var(--text-secondary); font-size: 14px;">No children linked yet</p>'}
+                            ${needsLinking ? `
+                                <div style="margin-top: 10px; padding: 10px; background: #fef3c7; border-radius: 6px; border-left: 3px solid #f59e0b;">
+                                    <p style="margin: 0; font-size: 13px; color: #92400e;">
+                                        <strong>Pending Children Info:</strong>
+                                    </p>
+                                    <ul style="margin: 5px 0 0 20px; font-size: 13px; color: #92400e;">
+                                        ${parent.pendingChildrenInfo.map(child => `<li>${child.name}${child.email ? ` (${child.email})` : ''}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="parent-actions">
+                            <button class="btn ${needsLinking ? 'btn-warning' : 'btn-secondary'} btn-small" onclick="editParent('${parent.id}')">
+                                ${needsLinking ? '🔗 Link Children' : '✏️ Edit'}
+                            </button>
+                            <button class="btn btn-danger btn-small" onclick="deleteParent('${parent.id}')">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Get student by ID
+        function getStudentById(id) {
+            const students = JSON.parse(localStorage.getItem('students') || '[]');
+            return students.find(s => s.id === id);
+        }
+        
+        // Load students for checkbox selection
+        function loadStudentCheckboxes(selectedChildren = [], pendingChildrenInfo = []) {
+            const students = JSON.parse(localStorage.getItem('students') || '[]');
+            const container = document.getElementById('studentCheckboxes');
+            
+            if (students.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-secondary); font-size: 14px;">No students available. Please add students first.</p>';
+                return;
+            }
+            
+            // Helper to find matching students
+            function findMatch(childInfo) {
+                return students.find(s => {
+                    if (childInfo.email && s.email && childInfo.email.toLowerCase() === s.email.toLowerCase()) return true;
+                    if (childInfo.name && s.name && childInfo.name.toLowerCase() === s.name.toLowerCase()) return true;
+                    return false;
+                });
+            }
+            
+            // Build suggested matches
+            const suggestedMatches = new Set();
+            if (pendingChildrenInfo && pendingChildrenInfo.length > 0) {
+                pendingChildrenInfo.forEach(childInfo => {
+                    const match = findMatch(childInfo);
+                    if (match) {
+                        suggestedMatches.add(match.id);
+                    }
+                });
+            }
+            
+            container.innerHTML = students.map(student => {
+                const isSuggested = suggestedMatches.has(student.id);
+                const isSelected = selectedChildren.includes(student.id);
+                
+                return `
+                    <label class="checkbox-label ${isSuggested ? 'suggested-match' : ''}">
+                        <input type="checkbox" name="children" value="${student.id}" 
+                            ${isSelected ? 'checked' : ''}>
+                        <span>
+                            ${student.name} - ${student.beltRank || 'White'} Belt
+                            ${isSuggested ? ' <span style="color: #16a34a; font-weight: 600;">✓ Suggested Match</span>' : ''}
+                        </span>
+                    </label>
+                `;
+            }).join('');
+        }
+        
+        // Open modal for adding parent
+        document.getElementById('addParentBtn').addEventListener('click', function() {
+            editingParentId = null;
+            document.getElementById('modalTitle').textContent = 'Add New Parent';
+            document.getElementById('parentForm').reset();
+            loadStudentCheckboxes();
+            document.getElementById('parentModal').classList.add('active');
+        });
+        
+        // Edit parent
+        window.editParent = function(id) {
+            const parents = JSON.parse(localStorage.getItem('parents') || '[]');
+            const parent = parents.find(p => p.id === id);
+            
+            if (!parent) return;
+            
+            editingParentId = id;
+            const needsLinking = parent.pendingChildrenInfo && parent.pendingChildrenInfo.length > 0 && (!parent.children || parent.children.length === 0);
+            document.getElementById('modalTitle').textContent = needsLinking ? 'Link Children to Parent' : 'Edit Parent';
+            document.getElementById('parentName').value = parent.name;
+            document.getElementById('parentEmail').value = parent.email;
+            document.getElementById('parentUsername').value = parent.username;
+            document.getElementById('parentPassword').value = parent.password;
+            document.getElementById('parentPhone').value = parent.phone;
+            
+            loadStudentCheckboxes(parent.children || [], parent.pendingChildrenInfo || []);
+            document.getElementById('parentModal').classList.add('active');
+        };
+        
+        // Delete parent
+        window.deleteParent = function(id) {
+            if (!confirm('Are you sure you want to delete this parent? This action cannot be undone.')) {
+                return;
+            }
+            
+            const allParents = JSON.parse(localStorage.getItem('parents') || '[]');
+            const target = allParents.find(p => p.id === id) || {};
+            const delUserKey = getParentKey(target);
+            const remainingParents = allParents.filter(p => p.id !== id);
+            localStorage.setItem('parents', JSON.stringify(remainingParents));
+
+            // Also remove from approved users (by id and by username/email key)
+            let approvedUsers = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
+            approvedUsers = approvedUsers.filter(u => {
+                const key = getParentKey(u || {});
+                return u.id !== id && key !== delUserKey;
+            });
+            localStorage.setItem('approvedUsers', JSON.stringify(approvedUsers));
+            
+            alert('✅ Parent deleted successfully!');
+            loadParents();
+        };
+        
+        // Close modal
+        document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('parentModal').classList.remove('active');
+        });
+        
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            document.getElementById('parentModal').classList.remove('active');
+        });
+        
+        // Form submission
+        document.getElementById('parentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('parentName').value;
+            const email = document.getElementById('parentEmail').value;
+            const username = document.getElementById('parentUsername').value;
+            const password = document.getElementById('parentPassword').value;
+            const phone = document.getElementById('parentPhone').value;
+            
+            // Get selected children
+            const checkboxes = document.querySelectorAll('input[name="children"]:checked');
+            const children = Array.from(checkboxes).map(cb => cb.value);
+            
+            let parents = JSON.parse(localStorage.getItem('parents') || '[]');
+            const candidate = {
+                id: editingParentId || Date.now().toString(),
+                name,
+                email,
+                username,
+                password,
+                phone,
+                children,
+                role: 'parent',
+                joinDate: new Date().toISOString()
+            };
+
+            // Upsert into parents by username/email
+            const key = getParentKey(candidate);
+            const idx = parents.findIndex(p => getParentKey(p) === key || p.id === editingParentId);
+            if (idx !== -1) {
+                // Clear pendingChildrenInfo when linking is done
+                const existingParent = parents[idx];
+                parents[idx] = {
+                    ...existingParent,
+                    ...candidate,
+                    children: Array.from(new Set([...(existingParent.children || []), ...children])),
+                    pendingChildrenInfo: children.length > 0 ? undefined : existingParent.pendingChildrenInfo
+                };
+            } else {
+                parents.push(candidate);
+            }
+            dedupeParents();
+            
+            localStorage.setItem('parents', JSON.stringify(parents));
+            
+            // Upsert into approvedUsers
+            let approvedUsers = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
+            const aIdx = approvedUsers.findIndex(u => getParentKey(u) === key);
+            if (aIdx !== -1) {
+                approvedUsers[aIdx] = { ...approvedUsers[aIdx], ...candidate, role: 'parent' };
+            } else {
+                approvedUsers.push({ ...candidate, role: 'parent' });
+            }
+            // Deduplicate approvedUsers by username/email
+            const aMap = new Map();
+            approvedUsers.forEach(u => {
+                const k = getParentKey(u);
+                if (!aMap.has(k)) aMap.set(k, u);
+                else aMap.set(k, { ...aMap.get(k), ...u });
+            });
+            approvedUsers = Array.from(aMap.values());
+            localStorage.setItem('approvedUsers', JSON.stringify(approvedUsers));
+
+            const message = children.length > 0 
+                ? `✅ Parent saved successfully! ${children.length} child(ren) have been linked.`
+                : '✅ Parent saved successfully!';
+            alert(message);
+            document.getElementById('parentModal').classList.remove('active');
+            loadParents();
+        });
+        
+        // Search functionality
+        document.getElementById('searchParent').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const parentCards = document.querySelectorAll('.parent-card');
+            
+            parentCards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        });
+        
+        // Update pending badge
+        function updatePendingBadge() {
+            const registrations = JSON.parse(localStorage.getItem('pendingRegistrations') || '[]');
+            const pending = registrations.filter(r => r.status === 'pending').length;
+            const badge = document.getElementById('pendingBadge');
+            if (badge) {
+                badge.textContent = pending > 0 ? pending : '';
+            }
+        }
+        
+        // Load parents on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadParents();
+            updatePendingBadge();
+        });
+    </script>
+    
+    <style>
+        .parent-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .parent-card.needs-linking {
+            border-left: 4px solid #f59e0b;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        }
+        
+        .needs-linking-banner {
+            background: #f59e0b;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .parent-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+        
+        .parent-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .parent-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+        }
+        
+        .parent-info {
+            flex: 1;
+        }
+        
+        .parent-info h3 {
+            font-size: 18px;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+        
+        .parent-info p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: 3px 0;
+        }
+        
+        .parent-children {
+            margin-bottom: 15px;
+        }
+        
+        .parent-children h4 {
+            font-size: 16px;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+        
+        .parent-children ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .parent-children li {
+            padding: 8px 0;
+            color: var(--text-primary);
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .parent-children li:last-child {
+            border-bottom: none;
+        }
+        
+        .parent-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .checkbox-label.suggested-match {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border: 2px solid #16a34a;
+        }
+        
+        .checkbox-label:hover {
+            background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%);
+        }
+        
+        .checkbox-label.suggested-match:hover {
+            background: linear-gradient(135deg, #bbf7d0 0%, #86efac 100%);
+        }
+        
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .checkbox-label span {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+        }
+    </style>
+</body>
+
+</html>

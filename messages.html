@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>Messages - Taekwondo Academy</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./messages.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo bounce-animation">🥋</div>
+                <h2>TKD Academy</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item" id="dashboardLink">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="messages.html" class="nav-item active">
+                    <span class="icon">💬</span>
+                    <span>Messages</span>
+                    <span class="message-badge" id="sidebarMessageBadge"></span>
+                </a>
+                <a href="class-schedule.html" class="nav-item">
+                    <span class="icon">📅</span>
+                    <span>Schedule</span>
+                </a>
+                <a href="index.html" class="nav-item logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="page-header">
+                <h1>💬 Messages</h1>
+                <div class="user-info">
+                    <span id="currentUserName">Welcome, User</span>
+                    <span class="online-indicator" title="You are online">🟢</span>
+                </div>
+            </header>
+            
+            <div class="messages-container">
+                <!-- Conversations List -->
+                <div class="conversations-panel">
+                    <div class="conversations-header">
+                        <h2>Conversations</h2>
+                        <button class="btn btn-primary btn-small" id="newConversationBtn">
+                            ➕ New Message
+                        </button>
+                    </div>
+                    <div class="conversations-list" id="conversationsList">
+                        <!-- Conversations will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Messages Panel -->
+                <div class="messages-panel">
+                    <div class="messages-header" id="messagesHeader">
+                        <div class="conversation-info">
+                            <div class="conversation-avatar">👤</div>
+                            <div>
+                                <h3 id="conversationName">Select a conversation</h3>
+                                <p class="online-status" id="conversationStatus"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="messages-body" id="messagesBody">
+                        <div class="no-conversation-selected">
+                            <div class="empty-state-icon">💬</div>
+                            <h3>No conversation selected</h3>
+                            <p>Choose a conversation from the list or start a new one</p>
+                        </div>
+                    </div>
+                    
+                    <div class="messages-footer" id="messagesFooter" style="display: none;">
+                        <form id="messageForm" class="message-input-form">
+                            <input type="text" id="messageInput" placeholder="Type your message..." required>
+                            <button type="submit" class="btn btn-primary">
+                                ✉️ Send
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- New Conversation Modal -->
+    <div class="modal" id="newConversationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Start New Conversation</h2>
+                <span class="close" id="closeNewConversation">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="recipientSelect">Select Recipient:</label>
+                    <select id="recipientSelect" class="form-control">
+                        <option value="">Choose a recipient...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="firstMessage">Message:</label>
+                    <textarea id="firstMessage" rows="4" placeholder="Type your message..." required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelNewConversation">Cancel</button>
+                <button type="button" class="btn btn-primary" id="sendFirstMessage">Send Message</button>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="./script.js"></script>
+    <script type="module" src="./online-status.js"></script>
+    <script type="module" src="./messages.js"></script>
+</body>
+
+</html>

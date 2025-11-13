@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>Admin Dashboard - Taekwondo Academy</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo bounce-animation">🥋</div>
+                <h2>TKD Academy</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="admin-dashboard.html" class="nav-item active">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="student-management.html" class="nav-item">
+                    <span class="icon">👥</span>
+                    <span>Students</span>
+                </a>
+                <a href="parent-management.html" class="nav-item">
+                    <span class="icon">👨‍👩‍👧</span>
+                    <span>Parents</span>
+                </a>
+                <a href="pending-registrations.html" class="nav-item">
+                    <span class="icon">📝</span>
+                    <span>Registrations</span>
+                    <span class="message-badge" id="pendingBadge"></span>
+                </a>
+                <a href="messages.html" class="nav-item">
+                    <span class="icon">💬</span>
+                    <span>Messages</span>
+                    <span class="message-badge" id="sidebarMessageBadge"></span>
+                </a>
+                <a href="attendance.html" class="nav-item">
+                    <span class="icon">✅</span>
+                    <span>Attendance</span>
+                </a>
+                <a href="class-schedule.html" class="nav-item">
+                    <span class="icon">📅</span>
+                    <span>Schedule</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+                <a href="index.html" class="nav-item logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="page-header">
+                <h1>🎯 Admin Dashboard</h1>
+                <div class="user-info">
+                    <span>Welcome, Master Admin</span>
+                    <span class="online-indicator" title="You are online">🟢</span>
+                </div>
+            </header>
+            
+            <!-- Profile Section with Image Upload -->
+            <div class="profile-section">
+                <div class="profile-card">
+                    <div class="profile-avatar" id="adminAvatar">👨‍🏫</div>
+                    <div class="profile-info">
+                        <h2 id="adminName">Master Admin</h2>
+                        <p class="belt-rank">Administrator</p>
+                        <button class="btn btn-small btn-secondary" id="uploadProfileImage" style="margin-top: 10px;">
+                            📷 Upload Profile Image
+                        </button>
+                        <input type="file" id="profileImageInput" accept="image/png, image/jpeg, image/jpg" style="display: none;">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Online Users Widget -->
+            <div class="online-users-widget">
+                <div class="online-users-header">
+                    <h3>🟢 Online Users</h3>
+                    <span class="online-count" id="onlineCount">0</span>
+                </div>
+                <div class="online-users-list" id="onlineUsersList">
+                    <p style="text-align: center; color: var(--text-secondary); padding: 20px;">No users online</p>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; margin: 10px 0;">
+                <button class="btn btn-secondary" id="refreshDashboard">🔄 Refresh</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <h3>Total Students</h3>
+                        <p class="stat-value" id="totalStudents">45</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍👩‍👧</div>
+                    <div class="stat-info">
+                        <h3>Total Parents</h3>
+                        <p class="stat-value" id="totalParents">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-info">
+                        <h3>Pending Registrations</h3>
+                        <p class="stat-value" id="pendingRegistrations">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <h3>Attendance Rate</h3>
+                        <p class="stat-value" id="attendanceRate">92%</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Announcements Section with Delete -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📢 Post Announcement</h2>
+                    <button class="btn btn-primary" id="toggleAnnouncementForm">➕ New Announcement</button>
+                </div>
+                <div class="card-body" id="announcementFormContainer" style="display: none;">
+                    <form class="announcement-form" id="announcementForm">
+                        <div class="form-group">
+                            <label for="announcementTitle">Announcement Title *</label>
+                            <input type="text" id="announcementTitle" placeholder="Enter announcement title" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="announcementDescription">Description *</label>
+                            <textarea id="announcementDescription" rows="4" placeholder="Describe the event or announcement..." required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="announcementImage">Upload Image (PNG, JPG) - Admin Only</label>
+                            <input type="file" id="announcementImage" accept="image/png, image/jpeg, image/jpg">
+                            <img id="imagePreview" class="image-preview" alt="Preview">
+                        </div>
+                        
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" id="cancelAnnouncement">Cancel</button>
+                            <button type="submit" class="btn btn-success">📤 Post Announcement</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Posted Announcements with Delete -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Posted Announcements</h2>
+                </div>
+                <div class="card-body" id="postedAnnouncementsList">
+                    <p style="text-align: center; color: var(--text-secondary); padding: 20px;">No announcements posted yet</p>
+                </div>
+            </div>
+
+            <!-- Training Materials Management -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📚 Training Materials Management</h2>
+                    <button class="btn btn-primary" id="toggleMaterialForm">➕ Upload Material</button>
+                </div>
+                <div class="card-body" id="materialFormContainer" style="display: none;">
+                    <form class="announcement-form" id="materialForm">
+                        <div class="form-group">
+                            <label for="materialTitle">Material Title *</label>
+                            <input type="text" id="materialTitle" placeholder="Enter material title" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="materialDescription">Description *</label>
+                            <textarea id="materialDescription" rows="3" placeholder="Describe the training material..." required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="materialType">Material Type *</label>
+                            <select id="materialType" required>
+                                <option value="">Select Type</option>
+                                <option value="video">📹 Video Tutorial</option>
+                                <option value="pdf">📄 PDF Document</option>
+                                <option value="guide">📖 Training Guide</option>
+                                <option value="other">📎 Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="materialFile">Upload File (PDF, Video, etc.) *</label>
+                            <input type="file" id="materialFile" accept=".pdf,.mp4,.mov,.avi,.doc,.docx" required>
+                        </div>
+                        
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" id="cancelMaterial">Cancel</button>
+                            <button type="submit" class="btn btn-success">📤 Upload Material</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-body">
+                    <h3 style="margin-bottom: 15px;">Uploaded Materials</h3>
+                    <div id="uploadedMaterialsList">
+                        <p style="text-align: center; color: var(--text-secondary); padding: 20px;">No materials uploaded yet</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certificate Management -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🎓 Certificate Management</h2>
+                    <button class="btn btn-primary" id="toggleCertificateForm">➕ Upload Certificate</button>
+                </div>
+                <div class="card-body" id="certificateFormContainer" style="display: none;">
+                    <form class="announcement-form" id="certificateForm">
+                        <div class="form-group">
+                            <label for="certificateStudent">Select Student *</label>
+                            <select id="certificateStudent" required>
+                                <option value="">Select a student</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="certificateTitle">Certificate Title *</label>
+                            <input type="text" id="certificateTitle" placeholder="e.g., Yellow Belt Certificate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="certificateFile">Upload Certificate (PDF, Image) *</label>
+                            <input type="file" id="certificateFile" accept=".pdf,image/*" required>
+                        </div>
+                        
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" id="cancelCertificate">Cancel</button>
+                            <button type="submit" class="btn btn-success">📤 Upload Certificate</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-body">
+                    <h3 style="margin-bottom: 15px;">Uploaded Certificates</h3>
+                    <div id="uploadedCertificatesList">
+                        <p style="text-align: center; color: var(--text-secondary); padding: 20px;">No certificates uploaded yet</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Management - ENHANCED WITH EDIT -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📅 Schedule Management</h2>
+                    <button class="btn btn-primary" id="toggleScheduleForm">➕ Upload Schedule</button>
+                </div>
+                <div class="card-body" id="scheduleFormContainer" style="display: none;">
+                    <form class="announcement-form" id="scheduleForm">
+                        <h3 id="scheduleFormTitle" style="margin-bottom: 20px;">Upload New Schedule</h3>
+                        
+                        <div class="form-group">
+                            <label for="scheduleTitle">Schedule Title *</label>
+                            <input type="text" id="scheduleTitle" placeholder="e.g., Weekly Class Schedule" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="scheduleDescription">Description *</label>
+                            <textarea id="scheduleDescription" rows="3" placeholder="Describe the schedule..." required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="scheduleFile">Upload Schedule File (PDF, Image)</label>
+                            <input type="file" id="scheduleFile" accept=".pdf,image/*">
+                            <small style="color: var(--text-secondary); font-size: 12px; display: block; margin-top: 5px;">
+                                When editing, leave empty to keep the existing file
+                            </small>
+                        </div>
+                        
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" id="cancelSchedule">Cancel</button>
+                            <button type="submit" class="btn btn-success">💾 Save Schedule</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-body">
+                    <h3 style="margin-bottom: 15px;">Uploaded Schedules</h3>
+                    <div id="uploadedSchedulesList">
+                        <p style="text-align: center; color: var(--text-secondary); padding: 20px;">No schedules uploaded yet</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📋 Recent Activity</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-list" id="activityList">
+                            <div class="activity-item">
+                                <span class="activity-icon">👤</span>
+                                <div class="activity-content">
+                                    <p><strong>New student enrolled:</strong> John Doe</p>
+                                    <span class="activity-time">2 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <span class="activity-icon">✅</span>
+                                <div class="activity-content">
+                                    <p><strong>Attendance marked:</strong> Advanced Class</p>
+                                    <span class="activity-time">5 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <span class="activity-icon">🏆</span>
+                                <div class="activity-content">
+                                    <p><strong>Belt promotion:</strong> Sarah Kim to Blue Belt</p>
+                                    <span class="activity-time">1 day ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📅 Upcoming Classes Today</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="class-list" id="upcomingClasses">
+                            <div class="class-item">
+                                <div class="class-time">⏰ 10:00 AM</div>
+                                <div class="class-info">
+                                    <h4>Beginner Class</h4>
+                                    <p>White & Yellow Belts • 15 students</p>
+                                </div>
+                            </div>
+                            <div class="class-item">
+                                <div class="class-time">⏰ 2:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Intermediate Class</h4>
+                                    <p>Green & Blue Belts • 12 students</p>
+                                </div>
+                            </div>
+                            <div class="class-item">
+                                <div class="class-time">⏰ 5:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Advanced Class</h4>
+                                    <p>Red & Black Belts • 8 students</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script type="module" src="./script.js"></script>
+    <script type="module" src="./online-status.js"></script>
+    <script type="module" src="./messages.js"></script>
+    <script src="./admin-functions.js"></script>
+    <script src="./sponsors.js"></script>
+</body>
+
+</html>

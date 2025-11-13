@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>Belt Progress Management - Taekwondo Academy</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo bounce-animation">🥋</div>
+                <h2>TKD Academy</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="admin-dashboard.html" class="nav-item">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="user-management.html" class="nav-item">
+                    <span class="icon">👥</span>
+                    <span>User Management</span>
+                </a>
+                <a href="student-management.html" class="nav-item">
+                    <span class="icon">🎓</span>
+                    <span>Students</span>
+                </a>
+                <a href="belt-progress.html" class="nav-item active">
+                    <span class="icon">🏆</span>
+                    <span>Belt Progress</span>
+                </a>
+                <a href="attendance.html" class="nav-item">
+                    <span class="icon">✅</span>
+                    <span>Attendance</span>
+                </a>
+                <a href="class-schedule.html" class="nav-item">
+                    <span class="icon">📅</span>
+                    <span>Schedule</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+                <a href="index.html" class="nav-item logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="page-header">
+                <h1>🏆 Belt Progress Management</h1>
+                <div class="user-info">
+                    <span>Welcome, Master Admin</span>
+                </div>
+            </header>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>Student Belt Rankings</h2>
+                    <div class="search-box">
+                        <input type="text" id="searchStudent" placeholder="Search students...">
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="studentBeltList">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Belt Promotion Modal -->
+    <div id="promotionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🏆 Promote Student</h2>
+                <span class="close" id="closeModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="promotion-preview">
+                    <div class="belt-progression">
+                        <div class="current-belt">
+                            <h3>Current Belt</h3>
+                            <div class="belt-display" id="currentBeltDisplay">
+                                <div class="belt-icon">🥋</div>
+                                <p id="currentBeltName">White Belt</p>
+                            </div>
+                        </div>
+                        <div class="arrow">→</div>
+                        <div class="next-belt">
+                            <h3>Next Belt</h3>
+                            <div class="belt-display" id="nextBeltDisplay">
+                                <div class="belt-icon">🥋</div>
+                                <p id="nextBeltName">Yellow Belt</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <form id="promotionForm">
+                    <div class="form-group">
+                        <label for="promotionDate">Promotion Date *</label>
+                        <input type="date" id="promotionDate" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="promotionNotes">Notes (Optional)</label>
+                        <textarea id="promotionNotes" rows="3" placeholder="Add any notes about this promotion..."></textarea>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="cancelPromotion">Cancel</button>
+                        <button type="submit" class="btn btn-success">🏆 Confirm Promotion</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="./script.js"></script>
+    <script>
+        // Check if user is admin
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser || currentUser.role !== 'admin') {
+            alert('Access denied! Only administrators can manage belt progress.');
+            window.location.href = 'index.html';
+        }
+        
+        const beltOrder = ['White', 'Yellow', 'Green', 'Blue', 'Red', 'Black'];
+        const beltColors = {
+            'White': '#f8f9fa',
+            'Yellow': '#ffd700',
+            'Green': '#28a745',
+            'Blue': '#007bff',
+            'Red': '#dc3545',
+            'Black': '#212529'
+        };
+        
+        let selectedStudent = null;
+        
+        // Set today's date as default
+        document.getElementById('promotionDate').valueAsDate = new Date();
+        
+        // Load students with belt progress
+        function loadStudentBelts() {
+            const students = JSON.parse(localStorage.getItem('students') || '[]');
+            const container = document.getElementById('studentBeltList');
+            
+            if (students.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 15px;">🥋</div>
+                        <p>No students found</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = students.map(student => {
+                const currentBelt = student.beltRank || 'White';
+                const currentIndex = beltOrder.indexOf(currentBelt);
+                const nextBelt = currentIndex < beltOrder.length - 1 ? beltOrder[currentIndex + 1] : null;
+                const progress = ((currentIndex + 1) / beltOrder.length) * 100;
+                
+                return `
+                    <div class="student-belt-card">
+                        <div class="student-belt-header">
+                            <div class="student-belt-avatar">
+                                ${student.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                            </div>
+                            <div class="student-belt-info">
+                                <h3>${student.name}</h3>
+                                <p>${student.class} Class</p>
+                            </div>
+                            <div class="current-belt-badge" style="background: ${beltColors[currentBelt]}; color: ${currentBelt === 'White' || currentBelt === 'Yellow' ? '#000' : '#fff'};">
+                                🥋 ${currentBelt} Belt
+                            </div>
+                        </div>
+                        
+                        <div class="belt-progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%; background: linear-gradient(90deg, ${beltColors[currentBelt]}, ${nextBelt ? beltColors[nextBelt] : beltColors[currentBelt]});"></div>
+                        </div>
+                        
+                        <div class="belt-progress-info">
+                            <p>Progress: ${currentIndex + 1} / ${beltOrder.length} belts</p>
+                            ${nextBelt ? `<p>Next: ${nextBelt} Belt</p>` : '<p>🏆 Maximum Rank Achieved!</p>'}
+                        </div>
+                        
+                        <div class="belt-actions">
+                            ${nextBelt ? `
+                                <button class="btn btn-success btn-small" onclick="openPromotionModal('${student.id}')">
+                                    🏆 Promote to ${nextBelt} Belt
+                                </button>
+                            ` : ''}
+                            <button class="btn btn-secondary btn-small" onclick="viewBeltHistory('${student.id}')">
+                                📜 View History
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Open promotion modal
+        window.openPromotionModal = function(studentId) {
+            const students = JSON.parse(localStorage.getItem('students') || '[]');
+            selectedStudent = students.find(s => s.id === studentId);
+            
+            if (!selectedStudent) return;
+            
+            const currentBelt = selectedStudent.beltRank || 'White';
+            const currentIndex = beltOrder.indexOf(currentBelt);
+            const nextBelt = beltOrder[currentIndex + 1];
+            
+            document.getElementById('currentBeltName').textContent = currentBelt + ' Belt';
+            document.getElementById('currentBeltDisplay').querySelector('.belt-display').style.background = beltColors[currentBelt];
+            
+            document.getElementById('nextBeltName').textContent = nextBelt + ' Belt';
+            document.getElementById('nextBeltDisplay').querySelector('.belt-display').style.background = beltColors[nextBelt];
+            
+            document.getElementById('promotionModal').classList.add('active');
+        };
+        
+        // Close modal
+        document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('promotionModal').classList.remove('active');
+        });
+        
+        document.getElementById('cancelPromotion').addEventListener('click', function() {
+            document.getElementById('promotionModal').classList.remove('active');
+        });
+        
+        // Handle promotion
+        document.getElementById('promotionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!selectedStudent) return;
+            
+            const currentBelt = selectedStudent.beltRank || 'White';
+            const currentIndex = beltOrder.indexOf(currentBelt);
+            const nextBelt = beltOrder[currentIndex + 1];
+            
+            const promotionDate = document.getElementById('promotionDate').value;
+            const notes = document.getElementById('promotionNotes').value;
+            
+            // Update student belt rank
+            let students = JSON.parse(localStorage.getItem('students') || '[]');
+            const studentIndex = students.findIndex(s => s.id === selectedStudent.id);
+            
+            if (studentIndex !== -1) {
+                students[studentIndex].beltRank = nextBelt;
+                
+                // Initialize belt history if not exists
+                if (!students[studentIndex].beltHistory) {
+                    students[studentIndex].beltHistory = [];
+                }
+                
+                // Add to belt history
+                students[studentIndex].beltHistory.push({
+                    from: currentBelt,
+                    to: nextBelt,
+                    date: promotionDate,
+                    notes: notes,
+                    timestamp: new Date().toISOString()
+                });
+                
+                localStorage.setItem('students', JSON.stringify(students));
+                
+                alert(`🏆 Congratulations! ${selectedStudent.name} has been promoted to ${nextBelt} Belt!`);
+                
+                document.getElementById('promotionModal').classList.remove('active');
+                document.getElementById('promotionForm').reset();
+                document.getElementById('promotionDate').valueAsDate = new Date();
+                
+                loadStudentBelts();
+            }
+        });
+        
+        // View belt history
+        window.viewBeltHistory = function(studentId) {
+            const students = JSON.parse(localStorage.getItem('students') || '[]');
+            const student = students.find(s => s.id === studentId);
+            
+            if (!student) return;
+            
+            const history = student.beltHistory || [];
+            
+            if (history.length === 0) {
+                alert('No promotion history available for this student.');
+                return;
+            }
+            
+            let historyText = `Belt Promotion History for ${student.name}\n\n`;
+            history.forEach((record, index) => {
+                historyText += `${index + 1}. ${record.from} → ${record.to}\n`;
+                historyText += `   Date: ${new Date(record.date).toLocaleDateString()}\n`;
+                if (record.notes) {
+                    historyText += `   Notes: ${record.notes}\n`;
+                }
+                historyText += '\n';
+            });
+            
+            alert(historyText);
+        };
+        
+        // Search functionality
+        document.getElementById('searchStudent').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.student-belt-card');
+            
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        });
+        
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', loadStudentBelts);
+    </script>
+    
+    <style>
+        .student-belt-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .student-belt-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+        
+        .student-belt-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .student-belt-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .student-belt-info {
+            flex: 1;
+        }
+        
+        .student-belt-info h3 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+        }
+        
+        .student-belt-info p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .current-belt-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .belt-progress-bar {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: width 0.3s;
+        }
+        
+        .belt-progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .belt-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .promotion-preview {
+            margin-bottom: 30px;
+        }
+        
+        .belt-progression {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+        }
+        
+        .belt-display {
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .belt-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .belt-display p {
+            margin: 0;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .arrow {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+    </style>
+</body>
+
+</html>

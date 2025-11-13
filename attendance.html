@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>Attendance Tracker - Taekwondo Academy</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo bounce-animation">🥋</div>
+                <h2>TKD Academy</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="admin-dashboard.html" class="nav-item">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="user-management.html" class="nav-item">
+                    <span class="icon">👥</span>
+                    <span>User Management</span>
+                </a>
+                <a href="student-management.html" class="nav-item">
+                    <span class="icon">🎓</span>
+                    <span>Students</span>
+                </a>
+                <a href="attendance.html" class="nav-item active">
+                    <span class="icon">✓</span>
+                    <span>Attendance</span>
+                </a>
+                <a href="class-schedule.html" class="nav-item">
+                    <span class="icon">📅</span>
+                    <span>Schedule</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+                <a href="index.html" class="nav-item logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="page-header">
+                <h1>✅ Attendance Tracker</h1>
+                <div class="user-info">
+                    <span>Master Admin</span>
+                </div>
+            </header>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>Mark Attendance</h2>
+                </div>
+                <div class="card-body">
+                    <div class="attendance-filters">
+                        <div class="form-group">
+                            <label for="classSelect">Select Class</label>
+                            <select id="classSelect">
+                                <option value="all">All Students</option>
+                                <option value="Beginner">Beginner Class</option>
+                                <option value="Intermediate">Intermediate Class</option>
+                                <option value="Advanced">Advanced Class</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="dateSelect">Date</label>
+                            <input type="date" id="dateSelect">
+                        </div>
+                        
+                        <button class="btn btn-primary" id="loadStudents">Load Students</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" id="attendanceCard" style="display: none;">
+                <div class="card-header">
+                    <h2>Student Attendance</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-success btn-small" id="markAllPresent">✓ Mark All Present</button>
+                        <button class="btn btn-danger btn-small" id="markAllAbsent">✗ Mark All Absent</button>
+                        <button class="btn btn-primary" id="saveAttendance">💾 Save Attendance</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="student-cards-grid" id="studentCardsGrid">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>📊 Attendance History</h2>
+                </div>
+                <div class="card-body">
+                    <div class="attendance-filters">
+                        <div class="form-group">
+                            <label for="historyClass">Filter by Class</label>
+                            <select id="historyClass">
+                                <option value="all">All Classes</option>
+                                <option value="Beginner">Beginner Class</option>
+                                <option value="Intermediate">Intermediate Class</option>
+                                <option value="Advanced">Advanced Class</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="historyDate">Filter by Date</label>
+                            <input type="date" id="historyDate">
+                        </div>
+                        
+                        <button class="btn btn-secondary" id="filterHistory">Filter</button>
+                    </div>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Class</th>
+                                <th>Total Students</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Attendance Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyList">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script type="module" src="./script.js"></script>
+    <script>
+        // Check if user is admin
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser || currentUser.role !== 'admin') {
+            alert('Access denied! Only administrators can access attendance management.');
+            window.location.href = 'index.html';
+        }
+        
+        let currentAttendance = {};
+        let loadedStudents = [];
+        
+        // Set today's date as default
+        document.getElementById('dateSelect').valueAsDate = new Date();
+        
+        // Load students from localStorage
+        document.getElementById('loadStudents').addEventListener('click', function() {
+            const classType = document.getElementById('classSelect').value;
+            const allStudents = JSON.parse(localStorage.getItem('students') || '[]');
+            
+            if (allStudents.length === 0) {
+                alert('⚠️ No students found in the system. Please add students first.');
+                return;
+            }
+            
+            // Filter by class if not "all"
+            loadedStudents = classType === 'all' ? allStudents : allStudents.filter(s => s.class === classType);
+            
+            if (loadedStudents.length === 0) {
+                alert('⚠️ No students found for the selected class.');
+                return;
+            }
+            
+            const container = document.getElementById('studentCardsGrid');
+            currentAttendance = {};
+            
+            const colors = [
+                'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+                'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+            ];
+            
+            container.innerHTML = loadedStudents.map((student, index) => {
+                currentAttendance[student.id] = 'present'; // Default to present
+                const initials = student.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                const color = colors[index % colors.length];
+                
+                return `
+                    <div class="student-attendance-card" data-student-id="${student.id}">
+                        <div class="student-card-header">
+                            <div class="student-card-avatar" style="background: ${color}">
+                                ${initials}
+                            </div>
+                            <div class="student-card-info">
+                                <h4>${student.name}</h4>
+                                <p>${student.beltRank || 'White'} Belt</p>
+                                <p style="font-size: 12px; color: var(--text-secondary);">${student.class} Class</p>
+                            </div>
+                        </div>
+                        <div class="attendance-toggle">
+                            <button class="present active" onclick="markAttendance('${student.id}', 'present')">
+                                ✓ Present
+                            </button>
+                            <button class="absent" onclick="markAttendance('${student.id}', 'absent')">
+                                ✗ Absent
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('attendanceCard').style.display = 'block';
+        });
+        
+        // Mark attendance for individual student
+        window.markAttendance = function(studentId, status) {
+            currentAttendance[studentId] = status;
+            
+            // Update button styles
+            const card = document.querySelector(`[data-student-id="${studentId}"]`);
+            const buttons = card.querySelectorAll('.attendance-toggle button');
+            
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (status === 'present') {
+                card.querySelector('.present').classList.add('active');
+            } else {
+                card.querySelector('.absent').classList.add('active');
+            }
+        };
+        
+        // Mark all present
+        document.getElementById('markAllPresent').addEventListener('click', function() {
+            loadedStudents.forEach(student => {
+                markAttendance(student.id, 'present');
+            });
+        });
+        
+        // Mark all absent
+        document.getElementById('markAllAbsent').addEventListener('click', function() {
+            loadedStudents.forEach(student => {
+                markAttendance(student.id, 'absent');
+            });
+        });
+        
+        // Save attendance
+        document.getElementById('saveAttendance').addEventListener('click', function() {
+            const classType = document.getElementById('classSelect').value;
+            const date = document.getElementById('dateSelect').value;
+            
+            if (!date) {
+                alert('⚠️ Please select a date.');
+                return;
+            }
+            
+            // Count present and absent
+            const presentCount = Object.values(currentAttendance).filter(s => s === 'present').length;
+            const absentCount = Object.values(currentAttendance).filter(s => s === 'absent').length;
+            const totalCount = loadedStudents.length;
+            const rate = Math.round((presentCount / totalCount) * 100);
+            
+            // Save to localStorage
+            let attendanceHistory = JSON.parse(localStorage.getItem('attendanceHistory') || '[]');
+            
+            const attendanceRecord = {
+                id: Date.now().toString(),
+                date: date,
+                class: classType === 'all' ? 'All Classes' : classType + ' Class',
+                total: totalCount,
+                present: presentCount,
+                absent: absentCount,
+                rate: rate,
+                details: currentAttendance,
+                timestamp: new Date().toISOString()
+            };
+            
+            attendanceHistory.unshift(attendanceRecord);
+            localStorage.setItem('attendanceHistory', JSON.stringify(attendanceHistory));
+            
+            alert(`✅ Attendance saved successfully!\n\nPresent: ${presentCount}\nAbsent: ${absentCount}\nRate: ${rate}%`);
+            loadAttendanceHistory();
+        });
+        
+        // Load attendance history
+        function loadAttendanceHistory() {
+            const history = JSON.parse(localStorage.getItem('attendanceHistory') || '[]');
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-secondary);">No attendance records yet</td></tr>';
+                return;
+            }
+            
+            historyList.innerHTML = history.map(record => {
+                const badgeClass = record.rate >= 90 ? 'badge-success' : record.rate >= 75 ? 'badge-warning' : 'badge-danger';
+                
+                return `
+                    <tr>
+                        <td>${new Date(record.date).toLocaleDateString()}</td>
+                        <td>${record.class}</td>
+                        <td>${record.total}</td>
+                        <td>${record.present}</td>
+                        <td>${record.absent}</td>
+                        <td><span class="badge ${badgeClass}">${record.rate}%</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Filter history
+        document.getElementById('filterHistory').addEventListener('click', function() {
+            const classFilter = document.getElementById('historyClass').value;
+            const dateFilter = document.getElementById('historyDate').value;
+            
+            let history = JSON.parse(localStorage.getItem('attendanceHistory') || '[]');
+            
+            if (classFilter !== 'all') {
+                history = history.filter(r => r.class.includes(classFilter));
+            }
+            
+            if (dateFilter) {
+                history = history.filter(r => r.date === dateFilter);
+            }
+            
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-secondary);">No records found for the selected filters</td></tr>';
+                return;
+            }
+            
+            historyList.innerHTML = history.map(record => {
+                const badgeClass = record.rate >= 90 ? 'badge-success' : record.rate >= 75 ? 'badge-warning' : 'badge-danger';
+                
+                return `
+                    <tr>
+                        <td>${new Date(record.date).toLocaleDateString()}</td>
+                        <td>${record.class}</td>
+                        <td>${record.total}</td>
+                        <td>${record.present}</td>
+                        <td>${record.absent}</td>
+                        <td><span class="badge ${badgeClass}">${record.rate}%</span></td>
+                    </tr>
+                `;
+            }).join('');
+        });
+        
+        // Load history on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAttendanceHistory();
+        });
+    </script>
+    
+    <style>
+        .attendance-toggle button.active {
+            opacity: 1 !important;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .attendance-toggle button {
+            opacity: 0.5;
+        }
+    </style>
+</body>
+
+</html>

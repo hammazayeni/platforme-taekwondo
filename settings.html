@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>Settings - Taekwondo Academy</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo bounce-animation">🥋</div>
+                <h2>TKD Academy</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="admin-dashboard.html" class="nav-item">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="user-management.html" class="nav-item">
+                    <span class="icon">👥</span>
+                    <span>User Management</span>
+                </a>
+                <a href="student-management.html" class="nav-item">
+                    <span class="icon">🎓</span>
+                    <span>Students</span>
+                </a>
+                <a href="parent-management.html" class="nav-item">
+                    <span class="icon">👨‍👩‍👧</span>
+                    <span>Parents</span>
+                </a>
+                <a href="pending-registrations.html" class="nav-item">
+                    <span class="icon">📝</span>
+                    <span>Registrations</span>
+                    <span class="message-badge" id="pendingBadge"></span>
+                </a>
+                <a href="messages.html" class="nav-item">
+                    <span class="icon">💬</span>
+                    <span>Messages</span>
+                    <span class="message-badge" id="sidebarMessageBadge"></span>
+                </a>
+                <a href="attendance.html" class="nav-item">
+                    <span class="icon">✅</span>
+                    <span>Attendance</span>
+                </a>
+                <a href="class-schedule.html" class="nav-item">
+                    <span class="icon">📅</span>
+                    <span>Schedule</span>
+                </a>
+                <a href="settings.html" class="nav-item active">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+                <a href="index.html" class="nav-item logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="page-header">
+                <h1>⚙️ System Settings</h1>
+            </header>
+            
+            <!-- User Management Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>👥 User Management</h2>
+                    <button class="btn btn-primary" id="addUserBtn">➕ Add New User</button>
+                </div>
+                <div class="card-body">
+                    <div class="settings-section">
+                        <h3>Quick User Statistics</h3>
+                        <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                            <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 12px;">
+                                <h4 style="margin: 0 0 10px 0; font-size: 14px; opacity: 0.9;">Total Admins</h4>
+                                <p style="margin: 0; font-size: 32px; font-weight: bold;" id="totalAdmins">0</p>
+                            </div>
+                            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 20px; border-radius: 12px;">
+                                <h4 style="margin: 0 0 10px 0; font-size: 14px; opacity: 0.9;">Total Students</h4>
+                                <p style="margin: 0; font-size: 32px; font-weight: bold;" id="totalStudentsSettings">0</p>
+                            </div>
+                            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 20px; border-radius: 12px;">
+                                <h4 style="margin: 0 0 10px 0; font-size: 14px; opacity: 0.9;">Total Parents</h4>
+                                <p style="margin: 0; font-size: 32px; font-weight: bold;" id="totalParentsSettings">0</p>
+                            </div>
+                            <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 20px; border-radius: 12px;">
+                                <h4 style="margin: 0 0 10px 0; font-size: 14px; opacity: 0.9;">Total Users</h4>
+                                <p style="margin: 0; font-size: 32px; font-weight: bold;" id="totalUsers">0</p>
+                            </div>
+                        </div>
+                        
+                        <div class="filter-tabs" style="display: flex; gap: 10px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid var(--border-color);">
+                            <button class="filter-tab active" data-filter="all">All Users</button>
+                            <button class="filter-tab" data-filter="admin">Admins</button>
+                            <button class="filter-tab" data-filter="student">Students</button>
+                            <button class="filter-tab" data-filter="parent">Parents</button>
+                        </div>
+                        
+                        <div class="search-box" style="margin-bottom: 20px;">
+                            <input type="text" id="searchUserSettings" placeholder="Search users by name, email, username, or role...">
+                        </div>
+                        
+                        <div style="overflow-x: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Role</th>
+                                        <th>Email/Username</th>
+                                        <th>Phone</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="userListSettings">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Academy Settings Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🏫 Academy Settings</h2>
+                </div>
+                <div class="card-body">
+                    <div class="settings-section">
+                        <h3>Academy Information</h3>
+                        <form id="academySettingsForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="academyName">Academy Name</label>
+                                    <input type="text" id="academyName" value="Taekwondo Academy">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="academyEmail">Contact Email</label>
+                                    <input type="email" id="academyEmail" value="info@tkdacademy.com">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="academyPhone">Contact Phone</label>
+                                    <input type="tel" id="academyPhone" value="+1 (555) 123-4567">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="academyAddress">Address</label>
+                                    <input type="text" id="academyAddress" value="123 Martial Arts Way, City, State 12345">
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">💾 Save Academy Settings</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- System Preferences -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🎨 System Preferences</h2>
+                </div>
+                <div class="card-body">
+                    <div class="settings-section">
+                        <h3>Display Settings</h3>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="enableNotifications" checked>
+                                Enable Desktop Notifications
+                            </label>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="enableAutoRefresh" checked>
+                                Auto-refresh Dashboard Data
+                            </label>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="refreshInterval">Refresh Interval (seconds)</label>
+                            <input type="number" id="refreshInterval" value="30" min="10" max="300">
+                        </div>
+                        
+                        <button class="btn btn-primary" id="savePreferences">💾 Save Preferences</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Data Management -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>💾 Data Management</h2>
+                </div>
+                <div class="card-body">
+                    <div class="settings-section">
+                        <h3>Backup & Reset</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                            Manage your system data. Export data for backup or reset the system to default state.
+                        </p>
+                        
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn btn-secondary" id="exportData">📥 Export All Data</button>
+                            <button class="btn btn-secondary" id="importData">📤 Import Data</button>
+                            <button class="btn btn-danger" id="resetSystem">🔄 Reset System</button>
+                        </div>
+                        
+                        <input type="file" id="importFileInput" accept=".json" style="display: none;">
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Add/Edit User Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New User</h2>
+                <span class="close" id="closeModal">&times;</span>
+            </div>
+            <form id="userForm">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userRole">User Role *</label>
+                            <select id="userRole" required>
+                                <option value="">Select Role</option>
+                                <option value="admin">Admin</option>
+                                <option value="student">Student</option>
+                                <option value="parent">Parent</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userName">Full Name *</label>
+                            <input type="text" id="userName" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userEmail">Email *</label>
+                            <input type="email" id="userEmail" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userUsername">Username *</label>
+                            <input type="text" id="userUsername" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userPassword">Password *</label>
+                            <input type="password" id="userPassword" required minlength="6">
+                            <small style="color: var(--text-secondary);">Minimum 6 characters</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userPhone">Phone *</label>
+                            <input type="tel" id="userPhone" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Student-specific fields -->
+                    <div id="studentFields" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="userAge">Age</label>
+                                <input type="number" id="userAge" min="5" max="100">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="userBelt">Belt Rank</label>
+                                <select id="userBelt">
+                                    <option value="White">White Belt</option>
+                                    <option value="Yellow">Yellow Belt</option>
+                                    <option value="Green">Green Belt</option>
+                                    <option value="Blue">Blue Belt</option>
+                                    <option value="Red">Red Belt</option>
+                                    <option value="Black">Black Belt</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userClass">Class</label>
+                            <select id="userClass">
+                                <option value="Beginner">Beginner Class</option>
+                                <option value="Intermediate">Intermediate Class</option>
+                                <option value="Advanced">Advanced Class</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">💾 Save User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script type="module" src="./script.js"></script>
+    <script type="module" src="./online-status.js"></script>
+    <script src="settings.js"></script>
+    
+    <style>
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .filter-tab {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .filter-tab:hover {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            color: var(--text-primary);
+        }
+        
+        .filter-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .settings-section {
+            padding: 20px 0;
+        }
+        
+        .settings-section h3 {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+</body>
+
+</html>

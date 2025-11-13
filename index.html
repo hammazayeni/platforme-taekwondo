@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>Taekwondo Academy - Login</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo bounce-animation">🥋</div>
+                <h1>Taekwondo Academy</h1>
+                <p>E-Learning & Management Platform</p>
+            </div>
+            
+            <!-- Step 1: Role and Email/Username -->
+            <form class="login-form" id="loginFormStep1">
+                <div class="form-group">
+                    <label for="userType">Login As</label>
+                    <select id="userType" required>
+                        <option value="">Select User Type</option>
+                        <option value="admin">👨‍🏫 Admin/Master</option>
+                        <option value="student">👤 Student</option>
+                        <option value="parent">👨‍👩‍👧 Parent</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="username">Email or Username</label>
+                    <input type="text" id="username" placeholder="Enter your email or username" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary animated-button">Next</button>
+                
+                <div class="login-footer">
+                    <a href="register.html" class="back-link">📝 Don't have an account? Register</a>
+                    <br>
+                    <a href="landing.html" class="back-link">← Back to Home</a>
+                </div>
+            </form>
+
+            <!-- Step 2: Profile Image and Password (Hidden Initially) -->
+            <div class="login-form" id="loginFormStep2" style="display: none;">
+                <div class="profile-preview">
+                    <div class="profile-preview-avatar" id="profilePreviewAvatar">
+                        👤
+                    </div>
+                    <h3 id="profilePreviewName">User Name</h3>
+                    <p id="profilePreviewRole">Role</p>
+                </div>
+
+                <form id="passwordForm">
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary animated-button">Login</button>
+                    
+                    <div class="login-footer">
+                        <a href="#" class="back-link" id="backToStep1">← Back</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="demo-credentials">
+                <p><strong>Demo Credentials:</strong></p>
+                <p>Admin: admin / admin123</p>
+                <p>Student: student / student123</p>
+                <p>Parent: parent / parent123</p>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="./script.js"></script>
+    <script>
+        // Two-step login process
+        const step1Form = document.getElementById('loginFormStep1');
+        const step2Container = document.getElementById('loginFormStep2');
+        const passwordForm = document.getElementById('passwordForm');
+        const backBtn = document.getElementById('backToStep1');
+
+        let selectedUserType = '';
+        let selectedUsername = '';
+        let selectedUser = null;
+
+        // Get all users (default + approved)
+        function getAllUsers() {
+            const defaultUsers = {
+                admin: { 
+                    username: 'admin', 
+                    password: 'admin123', 
+                    role: 'admin',
+                    name: 'Master Admin',
+                    image: null
+                },
+                student: { 
+                    username: 'student', 
+                    password: 'student123', 
+                    role: 'student',
+                    name: 'John Doe',
+                    image: null
+                },
+                parent: { 
+                    username: 'parent', 
+                    password: 'parent123', 
+                    role: 'parent',
+                    name: 'Parent User',
+                    image: null
+                }
+            };
+            
+            // Get approved users
+            const approvedUsers = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
+            
+            // Merge default and approved users
+            const allUsers = { ...defaultUsers };
+            approvedUsers.forEach(user => {
+                allUsers[user.username] = user;
+            });
+            
+            return allUsers;
+        }
+
+        // Step 1: Role and Username
+        step1Form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            selectedUserType = document.getElementById('userType').value;
+            selectedUsername = document.getElementById('username').value;
+            
+            // Get all users
+            const allUsers = getAllUsers();
+            
+            // Find user by username and role
+            let foundUser = null;
+            for (let key in allUsers) {
+                const user = allUsers[key];
+                if ((user.username === selectedUsername || user.email === selectedUsername) && 
+                    user.role === selectedUserType) {
+                    foundUser = user;
+                    break;
+                }
+            }
+            
+            if (foundUser) {
+                selectedUser = foundUser;
+                
+                // Load saved profile image if exists
+                const savedUsers = JSON.parse(localStorage.getItem('users') || '{}');
+                if (savedUsers[selectedUserType] && savedUsers[selectedUserType].image) {
+                    selectedUser.image = savedUsers[selectedUserType].image;
+                }
+                if (savedUsers[selectedUserType] && savedUsers[selectedUserType].name) {
+                    selectedUser.name = savedUsers[selectedUserType].name;
+                }
+                
+                // Show profile preview
+                const avatarEl = document.getElementById('profilePreviewAvatar');
+                if (selectedUser.image) {
+                    avatarEl.innerHTML = `<img src="${selectedUser.image}" alt="${selectedUser.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                } else {
+                    avatarEl.innerHTML = selectedUserType === 'admin' ? '👨‍🏫' : selectedUserType === 'student' ? '👤' : '👨‍👩‍👧';
+                }
+                
+                document.getElementById('profilePreviewName').textContent = selectedUser.name;
+                document.getElementById('profilePreviewRole').textContent = selectedUserType.charAt(0).toUpperCase() + selectedUserType.slice(1);
+                
+                // Switch to step 2
+                step1Form.style.display = 'none';
+                step2Container.style.display = 'block';
+                document.getElementById('password').focus();
+            } else {
+                alert('Invalid username or user type! Please try again.');
+            }
+        });
+
+        // Step 2: Password
+        passwordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('password').value;
+            
+            if (selectedUser && selectedUser.password === password) {
+                // Save current user
+                localStorage.setItem('currentUser', JSON.stringify(selectedUser));
+                
+                // Redirect based on role
+                if (selectedUserType === 'admin') {
+                    window.location.href = 'admin-dashboard.html';
+                } else if (selectedUserType === 'student') {
+                    window.location.href = 'student-dashboard.html';
+                } else if (selectedUserType === 'parent') {
+                    window.location.href = 'parent-dashboard.html';
+                }
+            } else {
+                alert('Invalid password! Please try again.');
+                document.getElementById('password').value = '';
+            }
+        });
+
+        // Back button
+        backBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            step2Container.style.display = 'none';
+            step1Form.style.display = 'block';
+            document.getElementById('password').value = '';
+            selectedUser = null;
+        });
+    </script>
+</body>
+
+</html>

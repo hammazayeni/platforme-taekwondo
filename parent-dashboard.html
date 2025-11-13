@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>Parent Dashboard - Taekwondo Academy</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo bounce-animation">🥋</div>
+                <h2>TKD Academy</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="parent-dashboard.html" class="nav-item active">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="messages.html" class="nav-item">
+                    <span class="icon">💬</span>
+                    <span>Messages</span>
+                    <span class="message-badge" id="sidebarMessageBadge"></span>
+                </a>
+                <a href="class-schedule.html" class="nav-item">
+                    <span class="icon">📅</span>
+                    <span>Schedule</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+                <a href="index.html" class="nav-item logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="page-header">
+                <h1>👨‍👩‍👧 Parent Dashboard</h1>
+                <div class="user-info">
+                    <span id="parentName">Welcome, Parent</span>
+                    <span class="online-indicator" title="You are online">🟢</span>
+                </div>
+            </header>
+            
+            <!-- Profile Section (NO Upload Button for Parents) -->
+            <div class="profile-section">
+                <div class="profile-card">
+                    <div class="profile-avatar" id="parentAvatar">👨‍👩‍👧</div>
+                    <div class="profile-info">
+                        <h2 id="parentFullName">Parent User</h2>
+                        <p class="member-since"><strong>Member Since:</strong> <span id="memberSince">January 2024</span></p>
+                        <div class="children-list" id="childrenList">
+                            <p><strong>Children:</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Announcements Section -->
+            <div class="announcements-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📢 Latest Announcements</h2>
+                    </div>
+                    <div class="card-body" id="announcementsList">
+                        <p style="text-align: center; color: var(--text-secondary); padding: 20px;">No announcements yet</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>👥 My Children's Progress</h2>
+                </div>
+                <div class="card-body">
+                    <div class="student-records-list" id="childrenProgress">
+                        <div class="student-record-card">
+                            <div class="student-record-header">
+                                <h4>Emma Johnson</h4>
+                                <span class="badge badge-success">Active</span>
+                            </div>
+                            <div class="student-record-details">
+                                <p><strong>Belt Rank:</strong> Yellow Belt</p>
+                                <p><strong>Attendance:</strong> 90%</p>
+                                <p><strong>Next Class:</strong> Today, 4:00 PM</p>
+                            </div>
+                        </div>
+                        
+                        <div class="student-record-card">
+                            <div class="student-record-header">
+                                <h4>Lucas Johnson</h4>
+                                <span class="badge badge-success">Active</span>
+                            </div>
+                            <div class="student-record-details">
+                                <p><strong>Belt Rank:</strong> Green Belt</p>
+                                <p><strong>Attendance:</strong> 85%</p>
+                                <p><strong>Next Class:</strong> Today, 5:00 PM</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📅 Upcoming Classes</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="class-list">
+                            <div class="class-item">
+                                <div class="class-time">⏰ Today, 4:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Beginner Class</h4>
+                                    <p>Emma Johnson - Yellow Belt</p>
+                                </div>
+                            </div>
+                            <div class="class-item">
+                                <div class="class-time">⏰ Today, 5:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Intermediate Class</h4>
+                                    <p>Lucas Johnson - Green Belt</p>
+                                </div>
+                            </div>
+                            <div class="class-item">
+                                <div class="class-time">⏰ Friday, 6:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Family Class</h4>
+                                    <p>All Levels Welcome</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📊 Overall Statistics</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-grid" style="grid-template-columns: 1fr;">
+                            <div class="stat-card">
+                                <div class="stat-icon">👥</div>
+                                <div class="stat-info">
+                                    <h3>Total Children</h3>
+                                    <p class="stat-value">2</p>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">✅</div>
+                                <div class="stat-info">
+                                    <h3>Average Attendance</h3>
+                                    <p class="stat-value">87.5%</p>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">🏆</div>
+                                <div class="stat-info">
+                                    <h3>Belt Tests This Year</h3>
+                                    <p class="stat-value">3</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script type="module" src="./script.js"></script>
+    <script type="module" src="./online-status.js"></script>
+    <script type="module" src="./messages.js"></script>
+    <script>
+        // Load parent profile
+        function loadParentProfile() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const savedUsers = JSON.parse(localStorage.getItem('users') || '{}');
+            const parents = JSON.parse(localStorage.getItem('parents') || '[]');
+            
+            if (currentUser) {
+                document.getElementById('parentName').textContent = `Welcome, ${currentUser.name}`;
+                document.getElementById('parentFullName').textContent = currentUser.name;
+                
+                // Find parent data
+                const parentData = parents.find(p => p.username === currentUser.username);
+                
+                if (parentData && parentData.children && parentData.children.length > 0) {
+                    const childrenList = document.getElementById('childrenList');
+                    const students = JSON.parse(localStorage.getItem('students') || '[]');
+                    
+                    const childrenHTML = parentData.children.map(childId => {
+                        const child = students.find(s => s.id === childId);
+                        return child ? `<div class="child-item">👤 <strong>${child.name}</strong> - ${child.beltRank || 'White'} Belt</div>` : '';
+                    }).join('');
+                    
+                    childrenList.innerHTML = `<p><strong>Children:</strong></p>${childrenHTML}`;
+                }
+                
+                if (savedUsers.parent && savedUsers.parent.image) {
+                    document.getElementById('parentAvatar').innerHTML = `<img src="${savedUsers.parent.image}" alt="Parent" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                }
+            }
+        }
+        
+        // Load announcements with images
+        function loadAnnouncements() {
+            const announcements = JSON.parse(localStorage.getItem('announcements') || '[]');
+            const announcementsList = document.getElementById('announcementsList');
+            
+            if (announcements.length === 0) {
+                announcementsList.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 20px;">No announcements yet</p>';
+                return;
+            }
+            
+            announcementsList.innerHTML = announcements.map(announcement => `
+                <div class="announcement-card">
+                    <div class="announcement-header">
+                        <span class="announcement-icon">📢</span>
+                        <h3 class="announcement-title">${announcement.title}</h3>
+                    </div>
+                    ${announcement.image ? `<img src="${announcement.image}" alt="${announcement.title}" class="announcement-image" style="width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; margin: 15px 0;">` : ''}
+                    <p class="announcement-description">${announcement.description}</p>
+                    <p class="announcement-date">📅 ${announcement.date}</p>
+                </div>
+            `).join('');
+        }
+        
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadParentProfile();
+            loadAnnouncements();
+            
+            // Refresh announcements every 30 seconds
+            setInterval(loadAnnouncements, 30000);
+        });
+    </script>
+    <script src="./sponsors.js"></script>
+</body>
+
+</html>

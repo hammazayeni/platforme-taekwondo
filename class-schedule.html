@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>Class Schedule - Taekwondo Academy</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo bounce-animation">🥋</div>
+                <h2>TKD Academy</h2>
+            </div>
+            
+            <nav class="sidebar-nav" id="sidebarNav">
+                <!-- Navigation will be populated based on user role -->
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="page-header">
+                <h1>📅 Class Schedule</h1>
+                <div class="user-info">
+                    <span>Week of November 10 - 16, 2025</span>
+                </div>
+            </header>
+
+            <!-- Uploaded Schedules Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Official Schedules</h2>
+                </div>
+                <div class="card-body">
+                    <div id="uploadedSchedulesDisplay">
+                        <p style="text-align: center; color: var(--text-secondary); padding: 20px;">No schedules uploaded yet</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>📅 Weekly Schedule</h2>
+                </div>
+                <div class="card-body">
+                    <div class="schedule-grid">
+                        <div class="schedule-day">
+                            <h3>Monday</h3>
+                            <div class="schedule-slot">
+                                <div class="time">10:00 AM - 11:00 AM</div>
+                                <div class="class-info">
+                                    <h4>Beginner Class</h4>
+                                    <p>White & Yellow Belts</p>
+                                    <p class="instructor">👤 Master Lee</p>
+                                    <p class="enrollment">15 students enrolled</p>
+                                </div>
+                            </div>
+                            <div class="schedule-slot">
+                                <div class="time">2:00 PM - 3:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Intermediate Class</h4>
+                                    <p>Green & Blue Belts</p>
+                                    <p class="instructor">👤 Master Lee</p>
+                                    <p class="enrollment">12 students enrolled</p>
+                                </div>
+                            </div>
+                            <div class="schedule-slot">
+                                <div class="time">5:00 PM - 6:30 PM</div>
+                                <div class="class-info">
+                                    <h4>Advanced Class</h4>
+                                    <p>Red & Black Belts</p>
+                                    <p class="instructor">👤 Master Kim</p>
+                                    <p class="enrollment">8 students enrolled</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="schedule-day">
+                            <h3>Tuesday</h3>
+                            <div class="schedule-slot">
+                                <div class="time">4:00 PM - 5:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Kids Class</h4>
+                                    <p>Ages 5-8</p>
+                                    <p class="instructor">👤 Instructor Park</p>
+                                    <p class="enrollment">10 students enrolled</p>
+                                </div>
+                            </div>
+                            <div class="schedule-slot">
+                                <div class="time">6:00 PM - 7:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Forms Practice</h4>
+                                    <p>All Levels</p>
+                                    <p class="instructor">👤 Master Lee</p>
+                                    <p class="enrollment">20 students enrolled</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="schedule-day">
+                            <h3>Wednesday</h3>
+                            <div class="schedule-slot">
+                                <div class="time">10:00 AM - 11:00 AM</div>
+                                <div class="class-info">
+                                    <h4>Beginner Class</h4>
+                                    <p>White & Yellow Belts</p>
+                                    <p class="instructor">👤 Master Lee</p>
+                                    <p class="enrollment">15 students enrolled</p>
+                                </div>
+                            </div>
+                            <div class="schedule-slot">
+                                <div class="time">2:00 PM - 3:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Intermediate Class</h4>
+                                    <p>Green & Blue Belts</p>
+                                    <p class="instructor">👤 Master Lee</p>
+                                    <p class="enrollment">12 students enrolled</p>
+                                </div>
+                            </div>
+                            <div class="schedule-slot">
+                                <div class="time">5:00 PM - 6:30 PM</div>
+                                <div class="class-info">
+                                    <h4>Advanced Class</h4>
+                                    <p>Red & Black Belts</p>
+                                    <p class="instructor">👤 Master Kim</p>
+                                    <p class="enrollment">8 students enrolled</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="schedule-day">
+                            <h3>Thursday</h3>
+                            <div class="schedule-slot">
+                                <div class="time">4:00 PM - 5:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Kids Class</h4>
+                                    <p>Ages 5-8</p>
+                                    <p class="instructor">👤 Instructor Park</p>
+                                    <p class="enrollment">10 students enrolled</p>
+                                </div>
+                            </div>
+                            <div class="schedule-slot">
+                                <div class="time">6:00 PM - 7:30 PM</div>
+                                <div class="class-info">
+                                    <h4>Sparring Practice</h4>
+                                    <p>Intermediate & Advanced</p>
+                                    <p class="instructor">👤 Master Kim</p>
+                                    <p class="enrollment">15 students enrolled</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="schedule-day">
+                            <h3>Friday</h3>
+                            <div class="schedule-slot">
+                                <div class="time">10:00 AM - 11:00 AM</div>
+                                <div class="class-info">
+                                    <h4>Beginner Class</h4>
+                                    <p>White & Yellow Belts</p>
+                                    <p class="instructor">👤 Master Lee</p>
+                                    <p class="enrollment">15 students enrolled</p>
+                                </div>
+                            </div>
+                            <div class="schedule-slot">
+                                <div class="time">2:00 PM - 3:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Intermediate Class</h4>
+                                    <p>Green & Blue Belts</p>
+                                    <p class="instructor">👤 Master Lee</p>
+                                    <p class="enrollment">12 students enrolled</p>
+                                </div>
+                            </div>
+                            <div class="schedule-slot">
+                                <div class="time">5:00 PM - 6:30 PM</div>
+                                <div class="class-info">
+                                    <h4>Advanced Class</h4>
+                                    <p>Red & Black Belts</p>
+                                    <p class="instructor">👤 Master Kim</p>
+                                    <p class="enrollment">8 students enrolled</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="schedule-day">
+                            <h3>Saturday</h3>
+                            <div class="schedule-slot">
+                                <div class="time">9:00 AM - 10:30 AM</div>
+                                <div class="class-info">
+                                    <h4>All Levels Class</h4>
+                                    <p>Mixed Belts</p>
+                                    <p class="instructor">👤 Master Lee & Master Kim</p>
+                                    <p class="enrollment">25 students enrolled</p>
+                                </div>
+                            </div>
+                            <div class="schedule-slot">
+                                <div class="time">11:00 AM - 12:00 PM</div>
+                                <div class="class-info">
+                                    <h4>Belt Testing Prep</h4>
+                                    <p>Testing Candidates</p>
+                                    <p class="instructor">👤 Master Lee</p>
+                                    <p class="enrollment">8 students enrolled</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="schedule-day">
+                            <h3>Sunday</h3>
+                            <div class="schedule-slot empty">
+                                <p>No Classes - Rest Day</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>👨‍🏫 Instructor Information</h2>
+                </div>
+                <div class="card-body">
+                    <div class="instructor-grid">
+                        <div class="instructor-card">
+                            <div class="instructor-avatar">👤</div>
+                            <h3>Master Lee</h3>
+                            <p class="instructor-rank">6th Dan Black Belt</p>
+                            <p class="instructor-specialty">Specialization: Forms & Techniques</p>
+                            <p class="instructor-experience">15 years experience</p>
+                        </div>
+                        
+                        <div class="instructor-card">
+                            <div class="instructor-avatar">👤</div>
+                            <h3>Master Kim</h3>
+                            <p class="instructor-rank">5th Dan Black Belt</p>
+                            <p class="instructor-specialty">Specialization: Sparring & Competition</p>
+                            <p class="instructor-experience">12 years experience</p>
+                        </div>
+                        
+                        <div class="instructor-card">
+                            <div class="instructor-avatar">👤</div>
+                            <h3>Instructor Park</h3>
+                            <p class="instructor-rank">3rd Dan Black Belt</p>
+                            <p class="instructor-specialty">Specialization: Kids Classes</p>
+                            <p class="instructor-experience">8 years experience</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script type="module" src="./script.js"></script>
+    <script>
+        // Load uploaded schedules
+        function loadUploadedSchedules() {
+            const schedules = JSON.parse(localStorage.getItem('schedules') || '[]');
+            const container = document.getElementById('uploadedSchedulesDisplay');
+            
+            if (!container) return;
+            
+            if (schedules.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 20px;">No schedules uploaded yet</p>';
+                return;
+            }
+            
+            container.innerHTML = schedules.map(schedule => `
+                <div class="material-item" style="margin-bottom: 15px;">
+                    <span class="material-icon">📅</span>
+                    <div class="material-info">
+                        <h4>${schedule.title}</h4>
+                        <p>${schedule.description}</p>
+                        <p style="font-size: 12px; color: var(--text-secondary);">Uploaded: ${schedule.uploadDate}</p>
+                    </div>
+                    <button class="btn btn-primary btn-small" onclick="viewSchedule(${schedule.id})">👁️ View</button>
+                </div>
+            `).join('');
+        }
+        
+        // View schedule
+        window.viewSchedule = function(id) {
+            const schedules = JSON.parse(localStorage.getItem('schedules') || '[]');
+            const schedule = schedules.find(s => s.id === id);
+            
+            if (!schedule) {
+                alert('Schedule not found');
+                return;
+            }
+            
+            // Open schedule in new window
+            const newWindow = window.open('', '_blank');
+            if (schedule.fileName.toLowerCase().endsWith('.pdf')) {
+                newWindow.document.write(`
+                    <html>
+                        <head><title>${schedule.title}</title></head>
+                        <body style="margin: 0;">
+                            <embed src="${schedule.fileData}" type="application/pdf" width="100%" height="100%" />
+                        </body>
+                    </html>
+                `);
+            } else {
+                newWindow.document.write(`
+                    <html>
+                        <head><title>${schedule.title}</title></head>
+                        <body style="margin: 0; display: flex; justify-content: center; align-items: center; background: #000;">
+                            <img src="${schedule.fileData}" style="max-width: 100%; max-height: 100vh;" />
+                        </body>
+                    </html>
+                `);
+            }
+        };
+        
+        // Populate navigation based on user role
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) return;
+            
+            const sidebarNav = document.getElementById('sidebarNav');
+            
+            if (currentUser.role === 'admin') {
+                sidebarNav.innerHTML = `
+                    <a href="admin-dashboard.html" class="nav-item">
+                        <span class="icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="student-management.html" class="nav-item">
+                        <span class="icon">👥</span>
+                        <span>Students</span>
+                    </a>
+                    <a href="parent-management.html" class="nav-item">
+                        <span class="icon">👨‍👩‍👧</span>
+                        <span>Parents</span>
+                    </a>
+                    <a href="attendance.html" class="nav-item">
+                        <span class="icon">✓</span>
+                        <span>Attendance</span>
+                    </a>
+                    <a href="class-schedule.html" class="nav-item active">
+                        <span class="icon">📅</span>
+                        <span>Schedule</span>
+                    </a>
+                    <a href="settings.html" class="nav-item">
+                        <span class="icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                    <a href="index.html" class="nav-item logout">
+                        <span class="icon">🚪</span>
+                        <span>Logout</span>
+                    </a>
+                `;
+            } else if (currentUser.role === 'student') {
+                sidebarNav.innerHTML = `
+                    <a href="student-dashboard.html" class="nav-item">
+                        <span class="icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="class-schedule.html" class="nav-item active">
+                        <span class="icon">📅</span>
+                        <span>My Schedule</span>
+                    </a>
+                    <a href="index.html" class="nav-item logout">
+                        <span class="icon">🚪</span>
+                        <span>Logout</span>
+                    </a>
+                `;
+            } else if (currentUser.role === 'parent') {
+                sidebarNav.innerHTML = `
+                    <a href="parent-dashboard.html" class="nav-item">
+                        <span class="icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="class-schedule.html" class="nav-item active">
+                        <span class="icon">📅</span>
+                        <span>Schedule</span>
+                    </a>
+                    <a href="index.html" class="nav-item logout">
+                        <span class="icon">🚪</span>
+                        <span>Logout</span>
+                    </a>
+                `;
+            }
+            
+            // Load uploaded schedules
+            loadUploadedSchedules();
+            
+            // Refresh schedules periodically
+            setInterval(loadUploadedSchedules, 30000);
+        });
+    </script>
+</body>
+
+</html>
